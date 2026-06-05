@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hacer Sultan'ın Süt Borcu</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Georgia, serif; background: #f5f0ea; min-height: 100vh; padding-bottom: 80px; }
+
+/* BAŞLIK */
+.baslik {
+  background: linear-gradient(135deg, #5c3317 0%, #8b4513 60%, #a0522d 100%);
+  padding: 28px 24px 20px; text-align: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+.baslik .emoji { font-size: 40px; margin-bottom: 6px; }
+.baslik h1 { color: #fff; font-size: 19px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+.cizgi { width: 60px; height: 2px; background: #f5c98a; margin: 8px auto; border-radius: 2px; }
+.baslik p { color: #f5c98a; font-size: 12px; letter-spacing: 1px; }
+
+/* NAV */
+.nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: #5c3317; display: flex; z-index: 100;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.25);
+}
+.nav-btn {
+  flex: 1; padding: 12px 4px 10px; border: none; background: transparent;
+  color: #f5c98a; font-size: 11px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font-family: Georgia, serif; transition: background 0.2s;
+}
+.nav-btn .nav-emoji { font-size: 24px; }
+.nav-btn.aktif { background: #8b4513; color: #fff; }
+
+/* SAYFA */
+.sayfa { display: none; max-width: 480px; margin: 0 auto; padding: 16px 16px 0; }
+.sayfa.aktif { display: block; }
+
+/* BİLDİRİM */
+.bildirim {
+  position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+  z-index: 999; color: #fff; padding: 10px 24px; border-radius: 8px;
+  font-size: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.22);
+  white-space: nowrap; display: none; font-family: Georgia, serif;
+}
+
+/* KART */
+.kart {
+  background: #fff; border-radius: 16px; padding: 20px;
+  margin-bottom: 14px; box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+.kart h2 { font-size: 15px; color: #5c3317; margin-bottom: 16px; font-weight: bold; }
+
+label { display: block; font-size: 11px; font-weight: bold; color: #777; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+label.alt { margin-top: 12px; }
+
+.input-wrap { position: relative; }
+.input-wrap span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #999; font-size: 13px; }
+
+input[type=number], input[type=text] {
+  width: 100%; padding: 11px 14px; border: 1.5px solid #e8d5c0;
+  border-radius: 10px; font-size: 16px; color: #3a1f0a;
+  background: #fffaf5; outline: none; font-family: Georgia, serif;
+}
+input[type=number] { padding-right: 44px; }
+
+textarea {
+  width: 100%; padding: 10px 14px; border: 1.5px solid #e8d5c0;
+  border-radius: 10px; font-size: 14px; color: #3a1f0a;
+  background: #fffaf5; outline: none; font-family: Georgia, serif;
+  resize: none; height: 70px;
+}
+
+.btn-grup { display: flex; gap: 10px; margin-top: 14px; }
+.btn { flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; font-family: Georgia, serif; }
+.btn-kahve { background: #8b4513; color: #fff; }
+.btn-yesil { background: #2d6a4f; color: #fff; }
+.btn-kirmizi { background: #c0392b; color: #fff; }
+.btn-gri { background: #eee; color: #333; }
+.btn-turuncu { background: #e67e22; color: #fff; }
+
+/* DEFTER ÖZET */
+.ozet-buyuk {
+  background: linear-gradient(135deg, #5c3317, #8b4513);
+  border-radius: 16px; padding: 20px; color: #fff; text-align: center;
+  margin-bottom: 14px; box-shadow: 0 4px 16px rgba(92,51,23,0.3);
+}
+.ozet-buyuk .etiket { font-size: 12px; opacity: 0.8; margin-bottom: 4px; letter-spacing: 1px; }
+.ozet-buyuk .sayi { font-size: 36px; font-weight: bold; }
+.ozet-buyuk .birim { font-size: 14px; opacity: 0.8; }
+.ozet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.ozet-kucuk { border-radius: 12px; padding: 14px; color: #fff; text-align: center; }
+.ozet-kucuk .etiket { font-size: 10px; opacity: 0.8; margin-bottom: 3px; }
+.ozet-kucuk .sayi { font-size: 22px; font-weight: bold; }
+.ozet-kucuk .birim { font-size: 11px; opacity: 0.75; }
+
+/* HEDEF EKRANI */
+.hedef-kart {
+  background: #fff; border-radius: 20px; padding: 24px 20px;
+  margin-bottom: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  text-align: center;
+}
+.hedef-kart .hedef-baslik { font-size: 13px; color: #999; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.hedef-tutar { font-size: 48px; font-weight: bold; color: #5c3317; margin: 8px 0; }
+.hedef-alti { font-size: 13px; color: #aaa; margin-bottom: 20px; }
+
+/* PROGRESS BAR */
+.progress-kap { background: #f0e8df; border-radius: 100px; height: 18px; overflow: hidden; margin-bottom: 8px; }
+.progress-bar { height: 100%; border-radius: 100px; transition: width 0.5s ease; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; }
+.progress-bar span { font-size: 11px; font-weight: bold; color: #fff; }
+.progress-yuzde { font-size: 13px; color: #8b4513; text-align: right; margin-bottom: 16px; }
+
+/* ARTIR/AZALT BUTONLARI */
+.islem-grup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.islem-btn {
+  padding: 14px; border: none; border-radius: 14px;
+  font-size: 15px; font-weight: bold; cursor: pointer;
+  font-family: Georgia, serif; display: flex; flex-direction: column;
+  align-items: center; gap: 4px;
+}
+.islem-btn .islem-emoji { font-size: 24px; }
+.islem-btn.artir { background: #d4edda; color: #155724; }
+.islem-btn.azalt { background: #f8d7da; color: #721c24; }
+
+.hedef-ayar { background: #fffaf5; border-radius: 14px; padding: 16px; margin-bottom: 14px; border: 1.5px solid #e8d5c0; }
+.hedef-ayar h3 { font-size: 13px; color: #8b4513; margin-bottom: 12px; font-weight: bold; }
+
+/* KAYIT LİSTESİ */
+.liste-baslik { font-size: 14px; color: #5c3317; font-weight: bold; margin-bottom: 10px; }
+.bos-mesaj { text-align: center; color: #ccc; padding: 30px 0; font-size: 14px; }
+.kayit-satir {
+  border-radius: 12px; padding: 12px 14px; margin-bottom: 8px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.07); display: flex;
+  align-items: center; justify-content: space-between;
+}
+.kayit-satir.odeme { background: #fff; border-left: 4px solid #2d6a4f; }
+.kayit-satir.artis { background: #fff; border-left: 4px solid #2d6a4f; }
+.kayit-satir.azalis { background: #fff; border-left: 4px solid #c0392b; }
+.kayit-not { font-size: 12px; color: #888; margin-bottom: 2px; }
+.kayit-ana { font-size: 17px; font-weight: bold; }
+.kayit-ana.yesil { color: #2d6a4f; }
+.kayit-ana.kirmizi { color: #c0392b; }
+.kayit-tarih-alt { font-size: 11px; color: #aaa; margin-top: 2px; }
+.sil-btn { border: none; background: #fdecea; border-radius: 8px; padding: 7px 9px; cursor: pointer; font-size: 15px; color: #c0392b; }
+
+/* MODAL */
+.modal-arkaplan { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 24px; }
+.modal-arkaplan.acik { display: flex; }
+.modal { background: #fff; border-radius: 16px; padding: 24px 20px; max-width: 320px; width: 100%; text-align: center; box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+.modal .modal-emoji { font-size: 34px; margin-bottom: 10px; }
+.modal p { margin: 0 0 18px; color: #333; font-size: 15px; }
+
+/* HEDEF SIFIR */
+.sifir-uyari { background: #d4edda; border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 14px; }
+.sifir-uyari .buyuk-emoji { font-size: 40px; margin-bottom: 8px; }
+.sifir-uyari p { color: #155724; font-size: 15px; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div class="baslik">
+  <div class="emoji">📒</div>
+  <h1>Hacer Sultan'ın Süt Borcu</h1>
+  <div class="cizgi"></div>
+  <p>Borç Defteri</p>
+</div>
+
+<div id="bildirim" class="bildirim"></div>
+
+<!-- ===== DEFTER SAYFASI ===== -->
+<div class="sayfa aktif" id="sayfa-defter">
+
+  <div class="ozet-buyuk">
+    <div class="etiket">TOPLAM ÖDENEN</div>
+    <div class="sayi" id="defter-toplam">0</div>
+    <div class="birim">₺</div>
+  </div>
+
+  <div class="ozet-grid">
+    <div class="ozet-kucuk" style="background:#2d6a4f">
+      <div class="etiket">KAYIT SAYISI</div>
+      <div class="sayi" id="defter-sayi">0</div>
+      <div class="birim">adet</div>
+    </div>
+    <div class="ozet-kucuk" style="background:#8b4513">
+      <div class="etiket">SON ÖDEME</div>
+      <div class="sayi" id="defter-son" style="font-size:16px;line-height:1.3">—</div>
+    </div>
+  </div>
+
+  <div class="kart">
+    <h2>➕ Ödeme Ekle</h2>
+    <label>Açıklama (isteğe bağlı)</label>
+    <textarea id="defter-not" placeholder="örn. Mayıs ayı süt parası..."></textarea>
+    <label class="alt">Tutar</label>
+    <div class="input-wrap">
+      <input type="number" id="defter-tutar" min="0" step="1" placeholder="örn. 500" />
+      <span>₺</span>
+    </div>
+    <div class="btn-grup">
+      <button class="btn btn-kahve" onclick="defterKaydet()">Kaydet</button>
+    </div>
+  </div>
+
+  <div class="liste-baslik" id="defter-liste-baslik">📋 Ödemeler (0)</div>
+  <div id="defter-liste"></div>
+</div>
+
+<!-- ===== HEDEF SAYFASI ===== -->
+<div class="sayfa" id="sayfa-hedef">
+
+  <div id="hedef-sifir-mesaj" class="sifir-uyari" style="display:none">
+    <div class="buyuk-emoji">🎉</div>
+    <p>Borç bitti! Tebrikler!</p>
+  </div>
+
+  <div class="hedef-kart" id="hedef-ana-kart">
+    <div class="hedef-baslik">KALAN BORÇ</div>
+    <div class="hedef-tutar" id="hedef-kalan">0 ₺</div>
+    <div class="hedef-alti" id="hedef-alti-yazi">Hedef belirlenmedi</div>
+    <div class="progress-kap">
+      <div class="progress-bar" id="hedef-progress" style="width:0%;background:#8b4513">
+        <span id="hedef-progress-yazi"></span>
+      </div>
+    </div>
+    <div class="progress-yuzde" id="hedef-yuzde">%0 ödendi</div>
+  </div>
+
+  <div class="islem-grup">
+    <button class="islem-btn artir" onclick="hedefIslemAc('artir')">
+      <span class="islem-emoji">➕</span>
+      Borç Ekle
+    </button>
+    <button class="islem-btn azalt" onclick="hedefIslemAc('azalt')">
+      <span class="islem-emoji">➖</span>
+      Ödeme Yap
+    </button>
+  </div>
+
+  <div class="hedef-ayar">
+    <h3>⚙️ Toplam Borcu Ayarla</h3>
+    <div class="input-wrap" style="margin-bottom:10px">
+      <input type="number" id="hedef-belirle-inp" min="0" step="1" placeholder="Toplam borç miktarı" />
+      <span>₺</span>
+    </div>
+    <button class="btn btn-kahve" style="width:100%;padding:11px" onclick="hedefBelirle()">Toplam Borcu Güncelle</button>
+  </div>
+
+  <div class="liste-baslik" id="hedef-liste-baslik">📋 İşlemler (0)</div>
+  <div id="hedef-liste"></div>
+</div>
+
+<!-- İşlem Modalı -->
+<div class="modal-arkaplan" id="islem-modal">
+  <div class="modal">
+    <div class="modal-emoji" id="islem-modal-emoji">➕</div>
+    <p id="islem-modal-baslik">Borç Ekle</p>
+    <label style="text-align:left;display:block;margin-bottom:6px">Açıklama (isteğe bağlı)</label>
+    <textarea id="islem-not" placeholder="Açıklama..." style="margin-bottom:10px;width:100%;padding:10px;border:1.5px solid #e8d5c0;border-radius:10px;font-family:Georgia,serif;font-size:14px;resize:none;height:65px;background:#fffaf5;color:#3a1f0a;outline:none"></textarea>
+    <label style="text-align:left;display:block;margin-bottom:6px">Tutar</label>
+    <div class="input-wrap" style="margin-bottom:14px">
+      <input type="number" id="islem-tutar" min="0" step="1" placeholder="örn. 200" style="width:100%;padding:11px 44px 11px 14px;border:1.5px solid #e8d5c0;border-radius:10px;font-size:16px;color:#3a1f0a;background:#fffaf5;outline:none;font-family:Georgia,serif" />
+      <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#999;font-size:13px">₺</span>
+    </div>
+    <div class="btn-grup">
+      <button class="btn" id="islem-modal-btn" onclick="islemKaydet()">Kaydet</button>
+      <button class="btn btn-gri" onclick="islemIptal()">İptal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Silme Modalı -->
+<div class="modal-arkaplan" id="sil-modal">
+  <div class="modal">
+    <div class="modal-emoji">⚠️</div>
+    <p>Bu kaydı silmek istediğinize emin misiniz?</p>
+    <div class="btn-grup">
+      <button class="btn btn-kirmizi" onclick="silOnayla()">Evet, Sil</button>
+      <button class="btn btn-gri" onclick="silIptal()">İptal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ALT NAV -->
+<div class="nav">
+  <button class="nav-btn aktif" id="nav-defter" onclick="sayfaAc('defter')">
+    <span class="nav-emoji">📒</span>Defter
+  </button>
+  <button class="nav-btn" id="nav-hedef" onclick="sayfaAc('hedef')">
+    <span class="nav-emoji">🎯</span>Hedef
+  </button>
+</div>
+
+<script>
+let silHedef = null, silTip = null;
+let islemTip = null;
+
+function formatPara(n) { return Number(n).toLocaleString('tr-TR') + ' ₺'; }
+function formatTarih() {
+  return new Date().toLocaleDateString('tr-TR', {day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'});
+}
+function yukle(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e) { return null; } }
+function kaydet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+function bildirim(mesaj, tip) {
+  const el = document.getElementById('bildirim');
+  el.textContent = mesaj;
+  el.style.background = tip==='hata' ? '#c0392b' : tip==='uyari' ? '#e67e22' : '#2d6a4f';
+  el.style.display = 'block';
+  setTimeout(() => el.style.display='none', 2500);
+}
+function sayfaAc(ad) {
+  document.querySelectorAll('.sayfa').forEach(s => s.classList.remove('aktif'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('aktif'));
+  document.getElementById('sayfa-'+ad).classList.add('aktif');
+  document.getElementById('nav-'+ad).classList.add('aktif');
+  if (ad==='hedef') hedefGuncelle();
+}
+
+// ==================== DEFTER ====================
+function defterKaydet() {
+  const tutar = parseFloat(document.getElementById('defter-tutar').value);
+  const not = document.getElementById('defter-not').value.trim();
+  if (!tutar || tutar <= 0) { bildirim('Lütfen tutar girin.', 'hata'); return; }
+  const kayitlar = yukle('hs-defter') || [];
+  kayitlar.push({ id: Date.now(), tutar, not, tarih: formatTarih() });
+  kaydet('hs-defter', kayitlar);
+  document.getElementById('defter-tutar').value = '';
+  document.getElementById('defter-not').value = '';
+  bildirim('Ödeme kaydedildi.');
+  defterGuncelle();
+}
+function defterGuncelle() {
+  const kayitlar = yukle('hs-defter') || [];
+  const toplam = kayitlar.reduce((t,k) => t+k.tutar, 0);
+  document.getElementById('defter-toplam').textContent = toplam.toLocaleString('tr-TR');
+  document.getElementById('defter-sayi').textContent = kayitlar.length;
+  const son = kayitlar.length ? kayitlar[kayitlar.length-1] : null;
+  document.getElementById('defter-son').textContent = son ? son.tutar.toLocaleString('tr-TR')+' ₺' : '—';
+  document.getElementById('defter-liste-baslik').textContent = '📋 Ödemeler ('+kayitlar.length+')';
+  const liste = document.getElementById('defter-liste');
+  if (!kayitlar.length) { liste.innerHTML='<div class="bos-mesaj">Henüz ödeme yok.</div>'; return; }
+  const sirali = [...kayitlar].reverse();
+  liste.innerHTML = sirali.map(k => `
+    <div class="kayit-satir odeme">
+      <div>
+        ${k.not ? '<div class="kayit-not">'+k.not+'</div>' : ''}
+        <div class="kayit-ana yesil">+${k.tutar.toLocaleString('tr-TR')} ₺</div>
+        <div class="kayit-tarih-alt">🕐 ${k.tarih}</div>
+      </div>
+      <button class="sil-btn" onclick="silBasla(${k.id},'defter')">🗑️</button>
+    </div>`).join('');
+}
+
+// ==================== HEDEF ====================
+function hedefBelirle() {
+  const inp = parseFloat(document.getElementById('hedef-belirle-inp').value);
+  if (!inp || inp <= 0) { bildirim('Lütfen geçerli bir tutar girin.', 'hata'); return; }
+  kaydet('hs-hedef-toplam', inp);
+  document.getElementById('hedef-belirle-inp').value = '';
+  bildirim('Toplam borç güncellendi.');
+  hedefGuncelle();
+}
+function hedefIslemAc(tip) {
+  islemTip = tip;
+  document.getElementById('islem-modal-emoji').textContent = tip==='artir' ? '➕' : '➖';
+  document.getElementById('islem-modal-baslik').textContent = tip==='artir' ? 'Borç Ekle' : 'Ödeme Yap';
+  const btn = document.getElementById('islem-modal-btn');
+  btn.textContent = 'Kaydet';
+  btn.className = 'btn ' + (tip==='artir' ? 'btn-turuncu' : 'btn-yesil');
+  document.getElementById('islem-tutar').value = '';
+  document.getElementById('islem-not').value = '';
+  document.getElementById('islem-modal').classList.add('acik');
+}
+function islemIptal() { document.getElementById('islem-modal').classList.remove('acik'); islemTip=null; }
+function islemKaydet() {
+  const tutar = parseFloat(document.getElementById('islem-tutar').value);
+  const not = document.getElementById('islem-not').value.trim();
+  if (!tutar || tutar<=0) { bildirim('Lütfen tutar girin.','hata'); return; }
+  const islemler = yukle('hs-hedef-islemler') || [];
+  islemler.push({ id: Date.now(), tip: islemTip, tutar, not, tarih: formatTarih() });
+  kaydet('hs-hedef-islemler', islemler);
+  islemIptal();
+  bildirim(islemTip==='artir' ? 'Borç eklendi.' : 'Ödeme kaydedildi.');
+  hedefGuncelle();
+}
+function hedefGuncelle() {
+  const toplam = yukle('hs-hedef-toplam') || 0;
+  const islemler = yukle('hs-hedef-islemler') || [];
+  const odenen = islemler.filter(i=>i.tip==='azalt').reduce((t,i)=>t+i.tutar,0);
+  const eklenen = islemler.filter(i=>i.tip==='artir').reduce((t,i)=>t+i.tutar,0);
+  const gercekToplam = toplam + eklenen;
+  const kalan = Math.max(0, gercekToplam - odenen);
+  const yuzde = gercekToplam > 0 ? Math.min(100, Math.round((odenen/gercekToplam)*100)) : 0;
+
+  document.getElementById('hedef-kalan').textContent = kalan.toLocaleString('tr-TR') + ' ₺';
+  document.getElementById('hedef-alti-yazi').textContent = gercekToplam > 0
+    ? 'Toplam: '+gercekToplam.toLocaleString('tr-TR')+' ₺  |  Ödenen: '+odenen.toLocaleString('tr-TR')+' ₺'
+    : 'Toplam borcu belirlemek için aşağıdan ayarlayın';
+
+  const bar = document.getElementById('hedef-progress');
+  bar.style.width = yuzde + '%';
+  bar.style.background = yuzde >= 100 ? '#2d6a4f' : yuzde >= 50 ? '#e67e22' : '#c0392b';
+  document.getElementById('hedef-progress-yazi').textContent = yuzde > 10 ? '%'+yuzde : '';
+  document.getElementById('hedef-yuzde').textContent = '%'+yuzde+' ödendi';
+
+  // Bitti mi?
+  const bitti = gercekToplam > 0 && kalan === 0;
+  document.getElementById('hedef-sifir-mesaj').style.display = bitti ? 'block' : 'none';
+  document.getElementById('hedef-ana-kart').style.display = 'block';
+
+  document.getElementById('hedef-liste-baslik').textContent = '📋 İşlemler ('+islemler.length+')';
+  const liste = document.getElementById('hedef-liste');
+  if (!islemler.length) { liste.innerHTML='<div class="bos-mesaj">Henüz işlem yok.</div>'; return; }
+  const sirali = [...islemler].reverse();
+  liste.innerHTML = sirali.map(i => `
+    <div class="kayit-satir ${i.tip==='artir'?'artis':'azalis'}">
+      <div>
+        ${i.not ? '<div class="kayit-not">'+i.not+'</div>' : ''}
+        <div class="kayit-ana ${i.tip==='artir'?'kirmizi':'yesil'}">
+          ${i.tip==='artir'?'+':'−'}${i.tutar.toLocaleString('tr-TR')} ₺
+          <span style="font-size:12px;font-weight:normal;color:#999;margin-left:6px">${i.tip==='artir'?'borç eklendi':'ödendi'}</span>
+        </div>
+        <div class="kayit-tarih-alt">🕐 ${i.tarih}</div>
+      </div>
+      <button class="sil-btn" onclick="silBasla(${i.id},'hedef')">🗑️</button>
+    </div>`).join('');
+}
+
+// ==================== SİL ====================
+function silBasla(id, tip) { silHedef=id; silTip=tip; document.getElementById('sil-modal').classList.add('acik'); }
+function silIptal() { silHedef=null; silTip=null; document.getElementById('sil-modal').classList.remove('acik'); }
+function silOnayla() {
+  if (!silHedef || !silTip) return;
+  if (silTip==='defter') {
+    const veri = (yukle('hs-defter')||[]).filter(k=>k.id!==silHedef);
+    kaydet('hs-defter', veri); defterGuncelle();
+  } else {
+    const veri = (yukle('hs-hedef-islemler')||[]).filter(k=>k.id!==silHedef);
+    kaydet('hs-hedef-islemler', veri); hedefGuncelle();
+  }
+  silIptal(); bildirim('Kayıt silindi.','uyari');
+}
+
+// Başlangıç
+defterGuncelle();
+hedefGuncelle();
+</script>
+</body>
+</html>
